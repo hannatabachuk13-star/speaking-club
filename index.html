@@ -103,13 +103,7 @@ let S,set=-1,mode=0,deck=[],i=0,flipped=false,score=0;
 
 function route(){S=SESSIONS[0];
 if(S){set=0;mode=0;start();return}
-app.innerHTML=`<h1>Come and talk with us</h1><p>Welcome to our speaking club! Before each class, open the session page, explore the material and practise the phrases. Then bring them into the conversation. Mistakes are welcome.</p><div class="row">${link(LINKS.miro,'Open Miro board')}${link(LINKS.zoom,'Join Zoom')}</div><h2>Sessions</h2>`+SESSIONS.map(s=>`<div class="box"><h2><a href="#${s.id}">${s.title}</a></h2><p>${s.phrases.length} phrases to practise</p></div>`).join('')}
-
-function start(){deck=mix(S.phrases.filter(p=>set<0||p[0]===set));i=score=0;flipped=false;draw()}
-const chips=(a,cur,key,off=0)=>a.map((t,n)=>`<button data-${key}="${n+off}" aria-pressed="${n+off===cur}">${t}</button>`).join('');
-
-function draw(){
-app.innerHTML=`<h1>${S.title}</h1><p>Welcome to our speaking club! Before class, explore the material and practise the phrases. Then bring them into the conversation. Mistakes are welcome.</p><div class="row">${link(LINKS.miro,'Open Miro board')}${link(LINKS.zoom,'Join Zoom')}</div><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${WORDS.slice(0,4).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${chips(MODES,mode,'mode')}</div><div class="box" id="ex"></div>`;
+app.innerHTML=`<h1>Come and talk with us</h1><p><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${WORDS.slice(0,4).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${chips(MODES,mode,'mode')}</div><div class="box" id="ex"></div>`;
 const ex=document.getElementById('ex');
 if(mode===5){ex.innerHTML='<p>Answer out loud and use at least two phrases in each answer.</p><ol>'+S.talk.map(q=>`<li>${q}</li>`).join('')+'</ol>';return}
 if(mode===4){const g=deck.slice(0,6);ex.innerHTML='<p>Tap a phrase, then its meaning.</p><div class="match"></div><p id="fb" role="status"></p>';
