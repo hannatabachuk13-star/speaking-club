@@ -91,7 +91,10 @@ const WORDS=[
 [0,"attention span","how long you can stay focused","Short videos may be shrinking our [attention span]."],
 [0,"to switch off","to stop thinking about work or screens and relax","I need a weekend offline [to switch off]."]];
 // Part 2 keeps the three year-in-review groups as one set
-SESSIONS[0].phrases=WORDS.concat(SESSIONS[0].phrases.filter(p=>p[0]<3).map(p=>[1,...p.slice(1)]),[[1,"In hindsight...","understanding something only after it happened","[In hindsight], I should have asked for help sooner."]]);
+const K1=["to shape public opinion","to flood social media","to blur the line between","to take something at face value","to keep up with","to spiral into","to fall for","to feel overwhelmed"];
+const K2=["a rollercoaster ride","a year well spent","a steep learning curve","In hindsight...","a year that flew by","a milestone year","a blessing in disguise","a wake-up call","unexpected twists and turns","a turning point"];
+const YEAR=SESSIONS[0].phrases.filter(p=>p[0]<3).map(p=>[1,...p.slice(1)]).concat([[1,"In hindsight...","understanding something only after it happened","[In hindsight], I should have asked for help sooner."]]);
+SESSIONS[0].phrases=WORDS.filter(p=>K1.includes(p[1])).concat(YEAR.filter(p=>K2.includes(p[1])));
 
 const app=document.getElementById('app');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -99,17 +102,17 @@ const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.…,!?]/g,'').replace(/\s+/g,' ').trim();
 const link=(u,t)=>u?`<a class="btn main" href="${u}" target="_blank" rel="noopener">${t}</a>`:`<span class="btn">${t}: link coming soon</span>`;
 const MODES=["Flashcards","Gap cards","Multiple choice"];
-let S,set=-1,mode=0,deck=[],i=0,flipped=false,score=0;
+let S,set=0,mode=0,deck=[],i=0,flipped=false,res=[];
 
 function route(){S=SESSIONS[0];
 if(S){set=0;mode=0;start();return}
 app.innerHTML=`<h1>Come and talk with us</h1><p>Welcome to our speaking club! Before each class, open the session page, explore the material and practise the phrases. Then bring them into the conversation. Mistakes are welcome.</p><div class="row">${link(LINKS.miro,'Open Miro board')}${link(LINKS.zoom,'Join Zoom')}</div><h2>Sessions</h2>`+SESSIONS.map(s=>`<div class="box"><h2><a href="#${s.id}">${s.title}</a></h2><p>${s.phrases.length} phrases to practise</p></div>`).join('')}
 
-function start(){deck=mix(S.phrases.filter(p=>set<0||p[0]===set));i=score=0;flipped=false;draw()}
+function start(){deck=mix(S.phrases.filter(p=>set<0||p[0]===set));i=0;res=[];flipped=false;draw()}
 const chips=(a,cur,key,off=0)=>a.map((t,n)=>`<button data-${key}="${n+off}" aria-pressed="${n+off===cur}">${t}</button>`).join('');
 
 function draw(){
-app.innerHTML=`<h1>${S.title}</h1><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${WORDS.slice(0,4).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${chips(MODES,mode,'mode')}</div><div class="box" id="ex"></div>`;
+app.innerHTML=`<h1>${S.title}</h1><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${WORDS.slice(0,4).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${[0,2,1].map(m=>`<button data-mode="${m}" aria-pressed="${m===mode}">${MODES[m]}</button>`).join('')}</div><div class="box" id="ex"></div>`;
 const ex=document.getElementById('ex');
 if(mode===5){ex.innerHTML='<p>Answer out loud and use at least two phrases in each answer.</p><ol>'+S.talk.map(q=>`<li>${q}</li>`).join('')+'</ol>';return}
 if(mode===4){const g=deck.slice(0,6);ex.innerHTML='<p>Tap a phrase, then its meaning.</p><div class="match"></div><p id="fb" role="status"></p>';
@@ -117,9 +120,9 @@ const L=mix(g),R=mix(g),m=ex.querySelector('.match');let pick,left=g.length;
 L.forEach((p,n)=>[[p,1,'a'],[R[n],2,'b']].forEach(([q,c,k])=>{const b=document.createElement('button');b.textContent=q[c];m.append(b);
 b.onclick=()=>{if(k==='a'){if(pick)pick.el.setAttribute('aria-pressed',false);pick={q,el:b};b.setAttribute('aria-pressed',true)}else if(pick){const fb=ex.querySelector('#fb');
 if(pick.q===q){[b,pick.el].forEach(e=>{e.removeAttribute('aria-pressed');e.className='ok';e.disabled=true});pick=null;fb.textContent=--left?'Yes!':'All matched. Change tab or set for more.'}else fb.textContent='Not that one, try again.'}}}));return}
-if(i>=deck.length){ex.innerHTML=`<h2>Round complete</h2>${mode>1?`<p>You got ${score} out of ${deck.length}.</p>`:''}<button class="main" id="again">Practise again</button>`;ex.querySelector('#again').onclick=start;return}
+if(i>=deck.length){ex.innerHTML=`<h2>Round complete</h2>${mode>1?`<p>You got ${res.filter(Boolean).length} out of ${deck.length}.</p>`:''}<button class="main" id="again">Practise again</button>`;ex.querySelector('#again').onclick=start;return}
 const p=deck[i],ans=p[3].match(/\[(.*)\]/)[1],gap=esc(p[3].replace(/\[.*\]/,'_____'));
-const count=`<p>${i+1} of ${deck.length}</p>`,next=()=>{i++;flipped=false;draw()};
+const count=`<p>${i+1} of ${deck.length}</p>${i?'<button id="bk">← Back</button>':''}`,next=()=>{i++;flipped=false;draw()};
 if(mode<2){const front=mode?`${gap}<br><small>(${p[2]})</small>`:p[1];
 const back=mode?ans:`${p[2]}<br><small>${esc(p[3].replace(/[\[\]]/g,''))}</small>`;
 ex.innerHTML=count+`<button class="flip ${flipped?'back':''}">${flipped?back:front}</button><div class="row"><button id="nx" class="main">Next card</button><button id="later">Show me again later</button></div>`;
@@ -127,7 +130,7 @@ ex.querySelector('.flip').onclick=()=>{flipped=!flipped;draw()};ex.querySelector
 ex.querySelector('#later').onclick=()=>{deck.push(deck.splice(i,1)[0]);flipped=false;draw()};return}
 ex.innerHTML=count+`<p>${gap}</p><p><small>Meaning: ${p[2]}</small></p><div id="a"></div><p id="fb" role="status"></p>`;
 const a=ex.querySelector('#a'),fb=ex.querySelector('#fb');
-const done=good=>{if(good)score++;fb.innerHTML=(good?'Correct!':'Answer: <b>'+esc(ans)+'</b>')+' <button class="main">Continue</button>';fb.querySelector('button').onclick=next};
+const done=good=>{res[i]=good?1:0;fb.innerHTML=(good?'Correct!':'Answer: <b>'+esc(ans)+'</b>')+' <button class="main">Continue</button>';fb.querySelector('button').onclick=next};
 if(mode===2){a.className='opts';
 const opts=mix([p,...mix(S.phrases.filter(q=>q!==p&&q[0]===p[0])).slice(0,3)]);
 opts.forEach(q=>{const b=document.createElement('button'),t=q[3].match(/\[(.*)\]/)[1];b.textContent=t;a.append(b);
@@ -137,6 +140,6 @@ const f=a.querySelector('input'),c=a.querySelector('button');
 c.onclick=()=>{c.disabled=f.disabled=true;const good=norm(f.value)===norm(ans);f.className=good?'ok':'no';done(good)};
 f.onkeydown=e=>{if(e.key==='Enter'&&!c.disabled)c.click()};f.focus()}}
 
-app.onclick=e=>{const d=e.target.dataset;if(d.set!==undefined){set=+d.set;start()}else if(d.mode!==undefined){mode=+d.mode;start()}};
+app.onclick=e=>{const d=e.target.dataset;if(e.target.id==='bk'){i--;flipped=false;draw();return}if(d.set!==undefined){set=+d.set;start()}else if(d.mode!==undefined){mode=+d.mode;start()}};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
 </script></body></html>
