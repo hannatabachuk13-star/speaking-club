@@ -41,7 +41,7 @@ h1,h2,main>a,main>p{text-shadow:0 1px 8px #1d1a40,0 0 3px #1d1a40}
 const LINKS={miro:"",zoom:""};
 // One entry per club session. Phrase format: [set, phrase, meaning, sentence with [answer]]
 const SESSIONS=[{id:"year-in-review",title:"Decoding the Year: Slopaganda, AI Fatigue and Everything In Between",
-materials:[["https://www.bbc.com/news/articles/c6rrgeevnw8lo","Article 1: BBC News"],["https://medium.com/codetodeploy/ai-fatigue-is-real-and-nobodys-talking-about-it-f02214688471","Article 2: AI fatigue (Medium)"]],
+materials:[["https://www.bbc.com/news/articles/c6rrgeevnw8lo","Article 1: BBC News"],["https://1up.ai/encyclopedia/ai-fatigue","Article 2: What is AI Fatigue? (1up)"]],
 sets:["Part 1: Word of the year","Part 2: Year in review"],
 phrases:[
 [0,"a milestone year","a year with a very important event","Graduating made 2026 [a milestone year] for me."],
@@ -79,6 +79,7 @@ const WORDS=[
 [0,"slopaganda","low-quality propaganda made with generative AI and spread online","My feed is full of fake AI videos pushing politics. It's pure [slopaganda]."],
 [0,"doomerism","the belief that the future is bleak and little can be done","Climate [doomerism] makes people feel there's no point in trying."],
 [0,"post-literate","relying on video, images or audio more than reading, though able to read","If we only watch short clips, are we becoming a [post-literate] society?"],
+[0,"AI brain fry","mental exhaustion from supervising more AI tools than your brain can handle","After juggling five AI tools all day, I had total [AI brain fry]."],
 [0,"AI-generated content","text, images or video made by AI","It's getting harder to recognise [AI-generated content]."],
 [0,"to keep up with","to stay informed or move at the same speed","I can't [keep up with] all the new tools."],
 [0,"to feel overwhelmed","to feel that something is too much to handle","It's easy [to feel overwhelmed] by so much news."],
@@ -91,7 +92,7 @@ const WORDS=[
 [0,"attention span","how long you can stay focused","Short videos may be shrinking our [attention span]."],
 [0,"to switch off","to stop thinking about work or screens and relax","I need a weekend offline [to switch off]."]];
 // Part 2 keeps the three year-in-review groups as one set
-const K1=["to shape public opinion","to flood social media","to blur the line between","to take something at face value","to keep up with","to spiral into","to fall for","to feel overwhelmed"];
+const K1=["AI brain fry","to shape public opinion","to flood social media","to blur the line between","to take something at face value","to keep up with","to spiral into","to fall for","to feel overwhelmed"];
 const K2=["a rollercoaster ride","a year well spent","a steep learning curve","In hindsight...","a year that flew by","a milestone year","a blessing in disguise","a wake-up call","unexpected twists and turns","a turning point"];
 const YEAR=SESSIONS[0].phrases.filter(p=>p[0]<3).map(p=>[1,...p.slice(1)]).concat([[1,"In hindsight...","understanding something only after it happened","[In hindsight], I should have asked for help sooner."]]);
 SESSIONS[0].phrases=WORDS.filter(p=>K1.includes(p[1])).concat(YEAR.filter(p=>K2.includes(p[1])));
@@ -112,7 +113,7 @@ function start(){deck=mix(S.phrases.filter(p=>set<0||p[0]===set));i=0;res=[];fli
 const chips=(a,cur,key,off=0)=>a.map((t,n)=>`<button data-${key}="${n+off}" aria-pressed="${n+off===cur}">${t}</button>`).join('');
 
 function draw(){
-app.innerHTML=`<h1>${S.title}</h1><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${WORDS.slice(0,4).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${[0,2,1].map(m=>`<button data-mode="${m}" aria-pressed="${m===mode}">${MODES[m]}</button>`).join('')}</div><div class="box" id="ex"></div>`;
+app.innerHTML=`<h1>${S.title}</h1><h2>Read before class</h2><div class="row">${S.materials.map(m=>link(...m)).join('')}</div><div class="box"><dl>${['AI fatigue','slopaganda','doomerism','post-literate','AI brain fry'].map(t=>WORDS.find(p=>p[1]===t)).map(p=>`<dt><b>${p[1]}</b></dt><dd>${p[2]}</dd>`).join('')}</dl></div><h2>Choose a set</h2><div class="row">${chips(S.sets,set,'set')}</div><h2>Practise</h2><div class="row">${[0,2,1].map(m=>`<button data-mode="${m}" aria-pressed="${m===mode}">${MODES[m]}</button>`).join('')}</div><div class="box" id="ex"></div>`;
 const ex=document.getElementById('ex');
 if(mode===5){ex.innerHTML='<p>Answer out loud and use at least two phrases in each answer.</p><ol>'+S.talk.map(q=>`<li>${q}</li>`).join('')+'</ol>';return}
 if(mode===4){const g=deck.slice(0,6);ex.innerHTML='<p>Tap a phrase, then its meaning.</p><div class="match"></div><p id="fb" role="status"></p>';
